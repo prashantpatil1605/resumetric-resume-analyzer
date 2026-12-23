@@ -1,7 +1,8 @@
 # ResuMetric — Resume & Job Description Analyzer
 
-**ResuMetric** is an interactive web application built with **Python**, **Gradio**, **`scikit-learn`**, **`PyPDF2`**, **`Matplotlib`**, and the **Groq API (`qwen/qwen3.8-27b`)**. It evaluates how closely a candidate's resume aligns with a target job description by combining deterministic skill-overlap and TF-IDF similarity scoring with structured AI feedback and bullet-point rewrites.
+**Live Demo:** [https://resumetric-resume-analyzer.onrender.com](https://resumetric-resume-analyzer.onrender.com)
 
+**ResuMetric** is an interactive web application built with **Python**, **Gradio**, **`scikit-learn`**, **`PyPDF2`**, **`Matplotlib`**, and the **Groq API (`qwen/qwen3.8-27b`)**. It evaluates how closely a candidate's resume aligns with a target job description (JD) by combining deterministic skill-overlap and TF-IDF similarity scoring with structured AI feedback and bullet-point rewrites.
 
 ## Table of Contents
 - [Problem Statement](#problem-statement)
@@ -12,14 +13,13 @@
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
 - [Setup & Local Installation](#setup--local-installation)
+- [Deployment (Render)](#deployment-render)
 - [Usage Guide](#usage-guide)
 - [Security & Notes](#security--notes)
 
-
-
 ## Problem Statement
 
-Job seekers often struggle to tell how well their resume matches a specific job description (JD)—and relying purely on an LLM for match scores can feel inconsistent or vague.
+Job seekers often struggle to tell how well their resume matches a specific job description—and relying purely on an LLM for match scores can feel inconsistent or vague. ResuMetric solves this by pairing a repeatable, mathematical baseline score with targeted LLM critique.
 
 ## How ResuMetric Solves It
 
@@ -27,7 +27,6 @@ Job seekers often struggle to tell how well their resume matches a specific job 
 - **Skill Gap Extraction:** Categorizes detected skills into **Missing Target Skills** (present in JD, absent in resume) and **Extra / Bonus Skills** (present in resume, outside JD).
 - **Visual Score Indicator:** Renders a `Matplotlib` horizontal score bar (`0–100%`) with color-coded match bands.
 - **Targeted AI Critique:** Sends the target role, job description, and extracted resume text to Groq (`qwen/qwen3.8-27b`) to generate structured feedback and tailored bullet rewrites.
-
 
 ## Key Features
 
@@ -44,8 +43,6 @@ Job seekers often struggle to tell how well their resume matches a specific job 
   4. Actionable Improvements
   5. Rewrite 3 Resume Bullet Points (strong action verbs + measurable impact placeholders)
 
-
-
 ## Scoring & Match Thresholds
 
 $$\text{Weighted Match Score} = (0.75 \times \text{Skill Score}) + (0.25 \times \text{TF-IDF Score})$$
@@ -56,17 +53,13 @@ $$\text{Weighted Match Score} = (0.75 \times \text{Skill Score}) + (0.25 \times 
 | `40% – 69.99%` | 🟡 Medium Match | Orange (`#FB8C00`) |
 | `>= 70%` | 🟢 High Match | Green (`#4CAF50`) |
 
-
-
 ## How It Works
 
 1. **Input Validation & Text Extraction:** Checks for a resume file (`.pdf` or `.txt`) and job description, then extracts text via `PyPDF2` or UTF-8 file reading.
 2. **Skill & Similarity Calculation:** Extracts canonical skills from both texts using `SKILL_ALIASES`, computes skill overlap (`75%`) and TF-IDF cosine similarity (`25%`), and identifies missing and extra skills.
 3. **Chart Generation:** Builds a horizontal `Matplotlib` bar chart (`figsize=(6, 0.9)`) showing the weighted match percentage.
-4. **LLM Feedback Generation:** Calls Groq's chat completions API (`qwen/qwen3.8-27b`, `temperature=0.4`, `max_tokens=1600`) using `GROQ_API_KEY` from the environment.
+4. **LLM Feedback Generation:** Calls Groq's chat completions API (`qwen/qwen3.8-27b`, `temperature=0.4`, `max_tokens=900`) using `GROQ_API_KEY` from the environment.
 5. **Gradio UI Rendering:** Displays the match score summary, score bar chart, missing/extra skill lists, and AI feedback in the web interface.
-
-
 
 ## Tech Stack
 
@@ -76,14 +69,13 @@ $$\text{Weighted Match Score} = (0.75 \times \text{Skill Score}) + (0.25 \times 
 - **PDF Parsing:** `PyPDF2`
 - **Charting:** `Matplotlib`
 - **LLM SDK & Config:** `groq`, `python-dotenv` (`load_dotenv`)
-
-
+- **Deployment:** Render (binds to `0.0.0.0` and `PORT`)
 
 ## Project Structure
 
-text
+```text
 resumetric-resume-analyzer/
 ├── resume.py          # Scoring engine, PDF/TXT extractor, Matplotlib chart, Groq client & Gradio UI
 ├── requirements.txt   # Python dependencies
-├── .gitignore         # Ignores .env, .venv/, and local cache files
+├── .gitignore         # Ignores .env, .venv/, __pycache__/, and *.pyc
 └── README.md          # Project documentation
